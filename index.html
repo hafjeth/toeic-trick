@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sổ mẹo TOEIC</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ecebe6;--ink:#171716;--soft:#5d5c57;--c:#9c2f40;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#1c1c1a;--ink:#ecebe6;--soft:#aaa89f;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#1c1c1a;--ink:#ecebe6;--soft:#aaa89f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:16px 16px 48px}
+h1,h2,h3{font-family:"Patrick Hand",cursive;font-weight:400;margin:0;line-height:1.2}
+h1{font-size:38px}h2{font-size:26px}h3{font-size:19px}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;border-bottom:2.5px solid var(--ink);padding-bottom:4px}
+header svg{width:110px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+button,input,textarea,select,.box{font:inherit;color:inherit;background:transparent;border:2px solid var(--ink);border-radius:18px 5px 16px 6px/6px 16px 5px 18px}
+select{background:var(--paper)}
+button{cursor:pointer;padding:4px 14px}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+:focus-visible{outline:3px dashed var(--c);outline-offset:3px}
+#skills{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#skills button{font:20px "Patrick Hand",cursive;padding:4px 18px;flex:1 1 0}
+#parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#parts button{font-size:13px;padding:3px 12px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 12px}
+.bar h2{flex:1 1 220px}
+.bar input{width:200px;padding:5px 12px;border-radius:8px}
+#toggle{background:var(--c);border-color:var(--c);color:#fff}
+.box{padding:12px;display:grid;gap:8px}
+#form{display:none;margin-bottom:16px}
+#form.open{display:grid}
+input,textarea{width:100%;padding:7px 10px;border-radius:8px}
+textarea{resize:vertical;min-height:70px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.files{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.files input{width:auto;flex:1 1 220px;border-width:1px;padding:4px 8px}
+#list{display:grid;grid-template-columns:1fr;gap:10px}
+details.box{padding:0;gap:0}
+summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary .t{flex:1;min-width:0}
+summary h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary small{display:block}
+summary .thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none}
+summary::after{content:"+";font:24px "Patrick Hand",cursive;color:var(--c);flex:none}
+details[open] summary::after{content:"–"}
+
+.more{padding:0 12px 12px;display:grid;gap:10px;border-top:1.5px dashed var(--soft);padding-top:10px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.imgs{display:grid;gap:8px}
+.imgs img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:8px;cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:100%;border-radius:8px}
+.fv{display:grid;gap:8px}
+.fv iframe{width:100%;height:520px;border:2px solid var(--ink);border-radius:8px;background:#fff}
+pre.text{max-height:400px;overflow:auto;border:1.5px dashed var(--soft);padding:10px;border-radius:8px;font:13px/1.5 ui-monospace,monospace}
+a{color:inherit;overflow-wrap:anywhere}
+small,.soft{color:var(--soft)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.tools select{padding:3px 8px;max-width:100%;border-radius:8px;border-width:1.5px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Sổ mẹo TOEIC</h1>
+<svg viewBox="0 0 150 90" aria-hidden="true"><path d="M5 88h140M18 87l2-14 52 1-1 13M24 73l-1-13 45-2 2 15M29 59l2-12 36 2-2 10M92 87l-3-30q16-4 32 0l-4 30M121 64q15-2 11 9t-14 7M99 47q-7-8 0-16M110 47q-6-9 2-19M47 47V30M47 36q-20 2-19-14 18-2 19 14M47 30q0-20 19-19 1 19-19 19"/></svg>
+</header>
+<div id="app">
+<nav id="skills" aria-label="Kỹ năng"></nav>
+<nav id="parts" aria-label="Part"></nav>
+
+<div class="bar">
+<h2 id="where"></h2>
+<input id="search" type="search" placeholder="Tìm trong part này" aria-label="Tìm mẹo">
+<button id="toggle" aria-expanded="false" aria-controls="form">+ Thêm mẹo</button>
+</div>
+
+<div id="form" class="box">
+<input id="title" placeholder="Tên mẹo, ví dụ: Loại đáp án bẫy đồng âm" maxlength="150" aria-label="Tên mẹo">
+<textarea id="body" rows="3" placeholder="Ghi cách làm (có thể bỏ trống nếu chỉ lưu ảnh hoặc tệp)" maxlength="20000" aria-label="Nội dung"></textarea>
+<div class="files">
+<input id="file" type="file" multiple accept="image/*,.pdf,.txt,.md,.csv" aria-label="Chọn ảnh hoặc tệp">
+<small>Ảnh, PDF, TXT, MD, CSV</small>
+</div>
+<div class="row"><span id="msg" role="status">Đang mở sổ…</span><button id="save" disabled>Lưu mẹo</button></div>
+</div>
+
+<div id="list"></div>
+</div>
+</main>
+<div id="lb" hidden role="dialog" aria-label="Xem ảnh"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Dán 2 giá trị lấy từ Supabase vào đây
+const SUPABASE_URL="https://nkeefgflbesdshyefkrp.supabase.co";
+const SUPABASE_KEY="sb_publishable_PY94ilYBLrCYeGo7mkhI0w_WAgs7nB4";
+const S=[
+["Listening","#9c2f40",["Part 1: Tả tranh","Part 2: Hỏi đáp","Part 3: Hội thoại","Part 4: Bài nói"]],
+["Reading","#45608f",["Part 5: Điền câu","Part 6: Điền đoạn","Part 7: Đọc hiểu"]],
+["Speaking","#664161",["Câu 1–2: Đọc to","Câu 3–4: Tả tranh","Câu 5–7: Trả lời câu hỏi","Câu 8–10: Dùng thông tin cho sẵn","Câu 11: Nêu ý kiến"]],
+["Writing","#2f604e",["Câu 1–5: Viết câu theo tranh","Câu 6–7: Trả lời email","Câu 8: Bài luận ý kiến"]]];
+const $=id=>document.getElementById(id);
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+let s=0,p=0,items=[],ready=false,sb=null,busy=false,openId=null;
+const key=()=>s+"-"+p;
+function nav(){
+ document.documentElement.style.setProperty("--c",S[s][1]);
+ const make=(box,names,cur,pick)=>$(box).replaceChildren(...names.map((n,i)=>{const b=el("button",n);b.setAttribute("aria-pressed",i===cur);b.onclick=()=>{if(busy)return;pick(i);nav()};return b}));
+ make("skills",S.map(x=>x[0]),s,i=>{s=i;p=0});
+ make("parts",S[s][2],p,i=>p=i);
+ $("where").textContent=S[s][0]+" · "+S[s][2][p];
+ render();
+}
+function render(){
+ const q=$("search").value.toLowerCase();
+ const found=items.filter(x=>x.part===key()&&(x.title+" "+x.body).toLowerCase().includes(q)).sort((a,b)=>b.at-a.at);
+ $("list").replaceChildren(...found.map(card));
+ const ds=[...$("list").querySelectorAll("details")];
+ ds.forEach(d=>d.ontoggle=()=>{
+  if(d.open){openId=d.dataset.id;ds.forEach(o=>{if(o!==d)o.open=false})}
+  else if(openId===d.dataset.id)openId=null;
+ });
+ if(!found.length)$("list").append(el("p",!ready?"Chưa tải được mẹo.":q?"Không tìm thấy mẹo nào khớp.":"Part này chưa có mẹo. Bấm “Thêm mẹo” để tạo mẹo đầu tiên.","soft"));
+}
+function partSelect(x){
+ const sel=el("select");sel.setAttribute("aria-label","Chuyển mẹo sang part khác");
+ sel.append(el("option","Chuyển sang part khác…"));sel.firstChild.value="";
+ S.forEach((sk,si)=>{
+  const g=el("optgroup");g.label=sk[0];
+  sk[2].forEach((n,pi)=>{const o=el("option",n);o.value=si+"-"+pi;if(o.value===x.part)o.disabled=true;g.append(o)});
+  sel.append(g);
+ });
+ sel.onchange=async()=>{
+  if(!sel.value)return;
+  const r=await sb.from("tips").update({part:sel.value}).eq("id",x.id);
+  if(r.error){$("msg").textContent="Chưa chuyển được, hãy thử lại.";sel.value="";return}
+  await load();
+ };
+ return sel;
+}
+function zoom(f){
+ const i=el("img");i.src=f.url;i.alt=f.name;
+ $("lb").replaceChildren(i);$("lb").hidden=false;
+}
+$("lb").onclick=()=>{$("lb").hidden=true};
+addEventListener("keydown",e=>{if(e.key==="Escape")$("lb").hidden=true});
+function fileView(f){
+ const ext=f.name.split(".").pop().toLowerCase();
+ const w=el("div","","fv"),bar=el("div","","tools"),b=el("button","Xem: "+f.name),pv=el("div");
+ let shown=false;
+ b.onclick=async()=>{
+  if(shown){pv.replaceChildren();shown=false;b.textContent="Xem: "+f.name;return}
+  shown=true;b.textContent="Ẩn: "+f.name;
+  if(ext==="pdf"){const fr=el("iframe");fr.src=f.url;fr.title=f.name;pv.replaceChildren(fr);return}
+  pv.replaceChildren(el("p","Đang tải…","soft"));
+  try{
+   const r=await fetch(f.url);if(!r.ok)throw new Error();
+   pv.replaceChildren(el("pre",(await r.text()).slice(0,50000),"text"));
+  }catch(e){pv.replaceChildren(el("p","Không đọc được tệp này. Thử bấm Tải về.","soft"))}
+ };
+ const a=el("a","Tải về");a.href=f.url||"#";a.download=f.name;a.target="_blank";a.rel="noopener";
+ bar.append(b,a);w.append(bar,pv);return w;
+}
+function card(x){
+ const c=el("details","","box");
+ c.dataset.id=x.id;c.open=String(x.id)===String(openId);
+ const sum=el("summary");
+ const first=(x.files||[]).find(f=>f.img&&f.url);
+ if(first){const t=el("img","","thumb");t.src=first.url;t.alt="";sum.append(t)}
+ const t=el("div","","t");
+ t.append(el("h3",x.title),el("small",new Date(x.at).toLocaleDateString("vi-VN")+((x.files||[]).length?" · "+x.files.length+" tệp":"")));
+ sum.append(t);c.append(sum);
+ const more=el("div","","more");
+ if(x.body)more.append(el("p",x.body,"text"));
+ const imgs=el("div","","imgs");
+ for(const f of x.files||[]){
+  if(f.img){const i=el("img");i.src=f.url||"";i.alt=f.name;i.loading="lazy";i.title="Bấm để phóng to";i.onclick=()=>zoom(f);imgs.append(i)}
+  else more.append(fileView(f));
+ }
+ if(imgs.children.length)more.append(imgs);
+ const tools=el("div","","tools"),del=el("button","Xóa");
+ let sure=false;
+ del.onclick=async()=>{
+  if(!sure){sure=true;del.textContent="Bấm lần nữa để xóa";setTimeout(()=>{sure=false;del.textContent="Xóa"},4000);return}
+  del.disabled=true;
+  try{
+   const r=await sb.from("tips").delete().eq("id",x.id);if(r.error)throw r.error;
+   if(x.files.length)await sb.storage.from("files").remove(x.files.map(f=>f.path));
+   await load();
+  }
+  catch(e){del.disabled=false;$("msg").textContent="Chưa xóa được hết, hãy thử lại."}
+ };
+ tools.append(partSelect(x),del);
+ more.append(tools);c.append(more);return c;
+}
+function setForm(open){
+ $("form").classList.toggle("open",open);
+ $("toggle").setAttribute("aria-expanded",open);
+ $("toggle").textContent=open?"Đóng":"+ Thêm mẹo";
+ if(open)$("title").focus();
+}
+$("toggle").onclick=()=>setForm(!$("form").classList.contains("open"));
+const TYPES={pdf:"application/pdf",txt:"text/plain",md:"text/markdown",csv:"text/csv"};
+$("save").onclick=async()=>{
+ const title=$("title").value.trim(),body=$("body").value.trim(),files=[...$("file").files],part=key();
+ if(!title){$("msg").textContent="Hãy đặt tên cho mẹo.";$("title").focus();return}
+ if(!body&&!files.length){$("msg").textContent="Hãy ghi nội dung hoặc chọn tệp.";return}
+ busy=true;$("save").disabled=true;$("msg").textContent="Đang lưu…";
+ const up=[];
+ try{
+  for(const f of files){
+   const type=TYPES[f.name.split(".").pop().toLowerCase()]||f.type;
+   const path=crypto.randomUUID()+"."+f.name.split(".").pop().toLowerCase();
+   const r=await sb.storage.from("files").upload(path,f,{contentType:type});
+   if(r.error)throw r.error;
+   up.push({path,name:f.name,img:type.startsWith("image/")});
+  }
+  const r=await sb.from("tips").insert({part,title,body,files:up});
+  if(r.error)throw r.error;
+  await load();
+  $("title").value=$("body").value=$("file").value="";
+  $("msg").textContent="Đã lưu vào "+S[s][0]+" · "+S[s][2][p]+".";
+  setForm(false);
+ }catch(e){
+  $("msg").textContent="Chưa lưu được. Kiểm tra định dạng, dung lượng tệp rồi thử lại.";
+ }
+ busy=false;$("save").disabled=false;
+};
+$("search").oninput=render;
+nav();
+async function load(){
+ const {data,error}=await sb.from("tips").select("*");
+ if(error){$("msg").textContent="Không tải được mẹo. Hãy tải lại trang.";return}
+ const paths=data.flatMap(x=>x.files.map(f=>f.path));
+ if(paths.length){
+  const r=await sb.storage.from("files").createSignedUrls(paths,86400);
+  const urls=Object.fromEntries((r.data||[]).map(u=>[u.path,u.signedUrl]));
+  data.forEach(x=>x.files.forEach(f=>f.url=urls[f.path]));
+ }
+ items=data.map(x=>({...x,at:Date.parse(x.created_at)}));
+ ready=true;render();
+}
+async function open_(){
+ $("save").disabled=false;$("msg").textContent="";
+ await load();
+}
+try{
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ open_();
+}catch(e){$("msg").textContent="Chưa cấu hình đúng Supabase."}
+addEventListener("focus",()=>{if(ready)load()});
+</script>
+</body>
+</html>
