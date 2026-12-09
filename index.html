@@ -63,6 +63,25 @@ a{color:inherit;overflow-wrap:anywhere}
 small,.soft{color:var(--soft)}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .tools select{padding:3px 8px;max-width:100%;border-radius:8px;border-width:1.5px}
+
+[hidden]{display:none!important}
+#chat{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#chatBtn{position:relative;background:var(--c);border-color:var(--c);color:#fff;font:20px "Patrick Hand",cursive;padding:6px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#chatBadge{position:absolute;top:-11px;right:-9px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#e11d48;color:#fff;font:600 12px/20px "Be Vietnam Pro",sans-serif;text-align:center;border:2px solid var(--paper)}
+#chatPanel{width:min(340px,calc(100vw - 32px));max-height:min(70vh,520px);display:flex;flex-direction:column;gap:0;padding:0;background:var(--paper);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+#chatHead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1.5px dashed var(--soft)}
+#chatHead span{display:flex;align-items:center;gap:6px}
+.mini{padding:1px 9px;font-size:12px;border-width:1.5px}
+#chatList{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:140px}
+.msg{max-width:85%;align-self:flex-start;border:1.5px solid var(--ink);border-radius:12px 12px 12px 3px;padding:5px 10px}
+.msg.me{align-self:flex-end;background:var(--c);border-color:var(--c);color:#fff;border-radius:12px 12px 3px 12px}
+.msg p{margin:0}
+.msg small{display:block;font-size:11px}
+.msg.me small{color:rgba(255,255,255,.8)}
+#chatMsg{padding:0 12px;color:#e11d48}
+.chatfoot{display:flex;gap:8px;padding:8px 12px;border-top:1.5px dashed var(--soft)}
+.chatfoot input{flex:1;min-width:0}
+#chatToast{max-width:270px;background:var(--ink);color:var(--paper);padding:8px 12px;border-radius:14px 14px 4px 14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -94,6 +113,17 @@ small,.soft{color:var(--soft)}
 <div id="list"></div>
 </div>
 </main>
+<div id="chat">
+<div id="chatToast" hidden role="status"></div>
+<section id="chatPanel" class="box" hidden aria-label="Lời nhắn">
+<div id="chatHead"><strong>Lời nhắn</strong><span><small id="whoami"></small><button id="rename" class="mini">Đổi tên</button><button id="chatClose" class="mini" aria-label="Đóng">✕</button></span></div>
+<div id="chatList" aria-live="polite"></div>
+<small id="chatMsg" role="status"></small>
+<div id="nameForm" class="chatfoot"><input id="nameIn" placeholder="Nhập tên của bạn" maxlength="30" aria-label="Tên của bạn"><button id="nameSave">Lưu</button></div>
+<div id="sendForm" class="chatfoot"><input id="chatText" placeholder="Viết lời nhắn…" maxlength="500" aria-label="Lời nhắn"><button id="chatSend">Gửi</button></div>
+</section>
+<button id="chatBtn" aria-expanded="false" aria-controls="chatPanel">Lời nhắn<span id="chatBadge" hidden>0</span></button>
+</div>
 <div id="lb" hidden role="dialog" aria-label="Xem ảnh"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -149,7 +179,7 @@ function zoom(f){
  $("lb").replaceChildren(i);$("lb").hidden=false;
 }
 $("lb").onclick=()=>{$("lb").hidden=true};
-addEventListener("keydown",e=>{if(e.key==="Escape")$("lb").hidden=true});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("lb").hidden)$("lb").hidden=true;else if(chatOpen)setChat(false)});
 function fileView(f){
  const ext=f.name.split(".").pop().toLowerCase();
  const w=el("div","","fv"),bar=el("div","","tools"),b=el("button","Xem: "+f.name),pv=el("div");
@@ -248,13 +278,92 @@ async function load(){
 }
 async function open_(){
  $("save").disabled=false;$("msg").textContent="";
+ loadMsgs();setInterval(()=>{if(!document.hidden)loadMsgs()},8000);
  await load();
 }
+// ===== Lời nhắn =====
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let cid=store.get("cid");if(!cid){cid=crypto.randomUUID();store.set("cid",cid)}
+let myName=store.get("name")||"",readAt=+store.get("readAt")||0,msgs=[],chatOpen=false;
+const unread=()=>msgs.filter(m=>m.cid!==cid&&m.at>readAt).length;
+function badge(){
+ const n=unread(),b=$("chatBadge");
+ b.hidden=!n;b.textContent=n>99?"99+":n;
+ document.title=(n?"("+n+") ":"")+"Sổ mẹo TOEIC";
+}
+function markRead(){
+ const last=msgs.reduce((a,m)=>Math.max(a,m.at),0);
+ if(last>readAt){readAt=last;store.set("readAt",readAt)}
+ badge();
+}
+function drawMsgs(){
+ const box=$("chatList"),stick=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+ box.replaceChildren(...msgs.map(m=>{
+  const d=el("div","","msg"+(m.cid===cid?" me":""));
+  if(m.cid!==cid)d.append(el("small",m.sender));
+  const t=new Date(m.at);
+  d.append(el("p",m.body,"text"),el("small",t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" · "+t.toLocaleDateString("vi-VN")));
+  return d;
+ }));
+ if(!msgs.length)box.append(el("p","Chưa có lời nhắn nào.","soft"));
+ if(stick)box.scrollTop=box.scrollHeight;
+}
+function toast(m){
+ const t=$("chatToast");
+ t.textContent=m.sender+": "+m.body.slice(0,80);t.hidden=false;
+ clearTimeout(toast.id);toast.id=setTimeout(()=>{t.hidden=true},6000);
+}
+async function loadMsgs(){
+ const r=await sb.from("messages").select("*").order("created_at",{ascending:false}).limit(100);
+ if(r.error){$("chatMsg").textContent="Chưa tải được lời nhắn.";return}
+ $("chatMsg").textContent="";
+ const before=unread();
+ msgs=r.data.reverse().map(m=>({...m,at:Date.parse(m.created_at)}));
+ if(chatOpen)markRead();
+ drawMsgs();badge();
+ if(!chatOpen&&unread()>before){const l=[...msgs].reverse().find(m=>m.cid!==cid);if(l)toast(l)}
+}
+function chatState(){
+ $("nameForm").hidden=!!myName;$("sendForm").hidden=!myName;
+ $("whoami").textContent=myName?"Bạn: "+myName:"";
+ $("rename").hidden=!myName;
+}
+function setChat(open){
+ chatOpen=open;$("chatPanel").hidden=!open;$("chatBtn").setAttribute("aria-expanded",open);
+ $("chatToast").hidden=true;
+ if(!open)return;
+ markRead();chatState();drawMsgs();
+ $("chatList").scrollTop=$("chatList").scrollHeight;
+ (myName?$("chatText"):$("nameIn")).focus();
+}
+async function send(){
+ const body=$("chatText").value.trim();
+ if(!body||!myName)return;
+ $("chatSend").disabled=true;
+ const r=await sb.from("messages").insert({sender:myName,cid,body});
+ $("chatSend").disabled=false;
+ if(r.error){$("chatMsg").textContent="Chưa gửi được, hãy thử lại.";return}
+ $("chatText").value="";
+ await loadMsgs();
+ $("chatList").scrollTop=$("chatList").scrollHeight;
+}
+$("chatBtn").onclick=()=>setChat(!chatOpen);
+$("chatClose").onclick=()=>setChat(false);
+$("chatToast").onclick=()=>setChat(true);
+$("chatSend").onclick=send;
+$("chatText").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};
+$("nameSave").onclick=()=>{
+ const v=$("nameIn").value.trim().slice(0,30);if(!v)return;
+ myName=v;store.set("name",v);chatState();$("chatText").focus();
+};
+$("nameIn").onkeydown=e=>{if(e.key==="Enter")$("nameSave").click()};
+$("rename").onclick=()=>{myName="";store.set("name","");$("nameIn").value="";chatState();$("nameIn").focus()};
+chatState();
 try{
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  open_();
 }catch(e){$("msg").textContent="Chưa cấu hình đúng Supabase."}
-addEventListener("focus",()=>{if(ready)load()});
+addEventListener("focus",()=>{if(ready)load();if(sb)loadMsgs()});
 </script>
 </body>
 </html>
