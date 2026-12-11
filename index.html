@@ -82,6 +82,12 @@ small,.soft{color:var(--soft)}
 .chatfoot{display:flex;gap:8px;padding:8px 12px;border-top:1.5px dashed var(--soft)}
 .chatfoot input{flex:1;min-width:0}
 #chatToast{max-width:270px;background:var(--ink);color:var(--paper);padding:8px 12px;border-radius:14px 14px 4px 14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);overflow-wrap:anywhere}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:10px;padding:2px 4px 2px 10px;max-width:100%}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+#picked{display:flex;flex-wrap:wrap;gap:6px}
+#picked:empty{display:none}
+.fwrap{position:relative}
+.fwrap .rm{position:absolute;top:6px;right:6px;background:var(--paper)}
 </style>
 </head>
 <body>
@@ -105,8 +111,9 @@ small,.soft{color:var(--soft)}
 <textarea id="body" rows="3" placeholder="Ghi cách làm (có thể bỏ trống nếu chỉ lưu ảnh hoặc tệp)" maxlength="20000" aria-label="Nội dung"></textarea>
 <div class="files">
 <input id="file" type="file" multiple accept="image/*,.pdf,.txt,.md,.csv" aria-label="Chọn ảnh hoặc tệp">
-<small>Ảnh, PDF, TXT, MD, CSV</small>
+<small>Ảnh, PDF, TXT, MD, CSV. Chọn nhiều lần, kéo thả hoặc dán ảnh (Ctrl+V).</small>
 </div>
+<div id="picked"></div>
 <div class="row"><span id="msg" role="status">Đang mở sổ…</span><button id="save" disabled>Lưu mẹo</button></div>
 </div>
 
@@ -197,6 +204,19 @@ function fileView(f){
  const a=el("a","Tải về");a.href=f.url||"#";a.download=f.name;a.target="_blank";a.rel="noopener";
  bar.append(b,a);w.append(bar,pv);return w;
 }
+function rmBtn(x,f){
+ const b=el("button","✕","mini rm");b.title="Xóa tệp này";b.setAttribute("aria-label","Xóa tệp "+f.name);
+ b.onclick=async e=>{
+  e.stopPropagation();
+  if(!confirm("Xóa tệp "+f.name+" khỏi mẹo này?"))return;
+  b.disabled=true;
+  const r=await sb.from("tips").update({files:cleanFiles(x.files).filter(g=>g.path!==f.path)}).eq("id",x.id);
+  if(r.error){b.disabled=false;b.title="Chưa xóa được, hãy thử lại";return}
+  await sb.storage.from("files").remove([f.path]);
+  await load();
+ };
+ return b;
+}
 function card(x){
  const c=el("details","","box");
  c.dataset.id=x.id;c.open=String(x.id)===String(openId);
@@ -210,8 +230,8 @@ function card(x){
  if(x.body)more.append(el("p",x.body,"text"));
  const imgs=el("div","","imgs");
  for(const f of x.files||[]){
-  if(f.img){const i=el("img");i.src=f.url||"";i.alt=f.name;i.loading="lazy";i.title="Bấm để phóng to";i.onclick=()=>zoom(f);imgs.append(i)}
-  else more.append(fileView(f));
+  if(f.img){const w=el("div","","fwrap"),i=el("img");i.src=f.url||"";i.alt=f.name;i.loading="lazy";i.title="Bấm để phóng to";i.onclick=()=>zoom(f);w.append(i,rmBtn(x,f));imgs.append(w)}
+  else{const v=fileView(f);v.firstChild.append(rmBtn(x,f));more.append(v)}
  }
  if(imgs.children.length)more.append(imgs);
  const tools=el("div","","tools"),del=el("button","Xóa");
@@ -226,7 +246,22 @@ function card(x){
   }
   catch(e){del.disabled=false;$("msg").textContent="Chưa xóa được hết, hãy thử lại."}
  };
- tools.append(partSelect(x),del);
+ const grp=el("div"),add=el("button","+ Thêm tệp"),inp=el("input");
+ grp.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+ inp.type="file";inp.multiple=true;inp.accept="image/*,.pdf,.txt,.md,.csv";inp.hidden=true;
+ add.onclick=()=>inp.click();
+ inp.onchange=async()=>{
+  const fs=[...inp.files];if(!fs.length)return;
+  add.disabled=true;add.textContent="Đang tải…";
+  try{
+   const up=await uploadFiles(fs);
+   const r=await sb.from("tips").update({files:[...cleanFiles(x.files),...up]}).eq("id",x.id);
+   if(r.error){await sb.storage.from("files").remove(up.map(u=>u.path));throw r.error}
+   await load();
+  }catch(e){add.disabled=false;add.textContent="Lỗi, bấm để thử lại"}
+ };
+ grp.append(partSelect(x),add,inp);
+ tools.append(grp,del);
  more.append(tools);c.append(more);return c;
 }
 function setForm(open){
@@ -237,24 +272,53 @@ function setForm(open){
 }
 $("toggle").onclick=()=>setForm(!$("form").classList.contains("open"));
 const TYPES={pdf:"application/pdf",txt:"text/plain",md:"text/markdown",csv:"text/csv"};
-$("save").onclick=async()=>{
- const title=$("title").value.trim(),body=$("body").value.trim(),files=[...$("file").files],part=key();
- if(!title){$("msg").textContent="Hãy đặt tên cho mẹo.";$("title").focus();return}
- if(!body&&!files.length){$("msg").textContent="Hãy ghi nội dung hoặc chọn tệp.";return}
- busy=true;$("save").disabled=true;$("msg").textContent="Đang lưu…";
+const cleanFiles=a=>(a||[]).map(({path,name,img})=>({path,name,img}));
+async function uploadFiles(files){
  const up=[];
  try{
   for(const f of files){
-   const type=TYPES[f.name.split(".").pop().toLowerCase()]||f.type;
-   const path=crypto.randomUUID()+"."+f.name.split(".").pop().toLowerCase();
+   const ext=(f.name.split(".").pop()||"").toLowerCase();
+   const type=TYPES[ext]||f.type;
+   const path=crypto.randomUUID()+"."+ext;
    const r=await sb.storage.from("files").upload(path,f,{contentType:type});
    if(r.error)throw r.error;
    up.push({path,name:f.name,img:type.startsWith("image/")});
   }
+ }catch(e){
+  if(up.length)await sb.storage.from("files").remove(up.map(u=>u.path));
+  throw e;
+ }
+ return up;
+}
+let picked=[];
+function renderPicked(){
+ $("picked").replaceChildren(...picked.map((f,i)=>{
+  const c=el("span","","chip");c.append(el("span",f.name));
+  const x=el("button","✕","mini");x.setAttribute("aria-label","Bỏ "+f.name);
+  x.onclick=()=>{picked.splice(i,1);renderPicked()};
+  c.append(x);return c;
+ }));
+}
+$("file").onchange=()=>{picked.push(...$("file").files);$("file").value="";renderPicked()};
+$("form").ondragover=e=>e.preventDefault();
+$("form").ondrop=e=>{e.preventDefault();picked.push(...e.dataTransfer.files);renderPicked()};
+addEventListener("paste",e=>{
+ if(!$("form").classList.contains("open"))return;
+ const fs=[...(e.clipboardData?.files||[])];
+ if(fs.length){picked.push(...fs);renderPicked()}
+});
+$("save").onclick=async()=>{
+ const title=$("title").value.trim(),body=$("body").value.trim(),files=picked,part=key();
+ if(!title){$("msg").textContent="Hãy đặt tên cho mẹo.";$("title").focus();return}
+ if(!body&&!files.length){$("msg").textContent="Hãy ghi nội dung hoặc chọn tệp.";return}
+ busy=true;$("save").disabled=true;$("msg").textContent="Đang lưu…";
+ let up=[];
+ try{
+  up=await uploadFiles(files);
   const r=await sb.from("tips").insert({part,title,body,files:up});
-  if(r.error)throw r.error;
+  if(r.error){if(up.length)await sb.storage.from("files").remove(up.map(u=>u.path));throw r.error}
   await load();
-  $("title").value=$("body").value=$("file").value="";
+  $("title").value=$("body").value="";picked=[];renderPicked();
   $("msg").textContent="Đã lưu vào "+S[s][0]+" · "+S[s][2][p]+".";
   setForm(false);
  }catch(e){
